@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Pages / Register - Excelencia Academy</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+  
+  <!-- Add Bootstrap CSS in the <head> section -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/boxicons/css/boxicons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/quill/quill.snow.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/quill/quill.bubble.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/remixicon/remixicon.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/simple-datatables/style.css' %}" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="{% static 'assets/css/style.css' %}" rel="stylesheet">
+
+</head>
+
+<body>
+  {% if messages %}
+    <div class="message-container">
+        <div class="row">
+            <div class="col-3">
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+  {% endif %}
+  <main>
+    <div class="container">
+
+      <section class="section register min-vh-100 d-flex flex-column align-items-center justify-content-center py-4">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-4 col-md-6 d-flex flex-column align-items-center justify-content-center">
+
+              <div class="d-flex justify-content-center py-4">
+                <a href="" class="logo d-flex align-items-center w-auto">
+                  <img src="{% static 'assets/img/logo.jpg' %}" alt="">
+                  <span class="d-none d-lg-block">Excelencia Academy</span>
+                </a>
+              </div><!-- End Logo -->
+
+              <div class="card mb-3">
+
+                <div class="card-body">
+
+                  <div class="pt-4 pb-2">
+                    <h5 class="card-title text-center pb-0 fs-4">Create an Account</h5>
+                    <p class="text-center small">Enter your personal details to create account</p>
+                  </div>
+
+                  <form method="POST" class="row g-3 needs-validation" action="{% url 'signup_page' %}" novalidate>
+                    {% csrf_token %}
+                    <div class="col-12">
+                      <label for="yourUsername" class="form-label">Email</label>
+                      <div class="input-group has-validation">
+                        <span class="input-group-text" id="inputGroupPrepend">@</span>
+                        <input type="email" name="email" class="form-control" id="yourUsername" required>
+                        <div class="invalid-feedback">Please enter your email.</div>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <label for="yourPassword" class="form-label">Password</label>
+                      <div class="input-group has-validation">
+                        <input type="password" name="password" class="form-control" id="yourPassword" required>
+                        <div class="invalid-feedback">Please enter your password!</div>
+                        <div class="input-group-append">
+                          <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                              <i class="bi bi-eye"></i> <!-- Bootstrap eye icon -->
+                          </button>
+                        </div>
+                      </div>
+                        
+                    </div>
+
+                    <div class="col-12">
+                      <label for="yourPassword" class="form-label">Confirm Password</label>
+                      <div class="input-group has-validation">
+                        <input type="password" name="confirm_password" class="form-control" id="yourPassword" required>
+                        <div class="invalid-feedback">Please enter your password!</div>
+                        <div class="input-group-append">
+                          <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                              <i class="bi bi-eye"></i> <!-- Bootstrap eye icon -->
+                          </button>
+                        </div>
+                      </div>
+
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-check">
+                        <input class="form-check-input" name="terms" type="checkbox" value="" id="acceptTerms" required>
+                        <label class="form-check-label" for="acceptTerms">I agree and accept the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a></label>
+                        <div class="invalid-feedback">You must agree before submitting.</div>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <button class="btn btn-primary w-100" type="submit">Create Account</button>
+                    </div>
+                    <div class="col-12">
+                      <p class="small mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+                    </div>
+                  </form>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms and Condition Modal -->
+        <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="termsModalLabel">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p>
+                  At Excelencia Academy, we value your personal information and prioritize its security. By creating an account, you consent to the collection and processing of your personal details as per our privacy policies. Your data will be used strictly for registration, communication, and administrative purposes.
+                </p>
+                <p>
+                  We ensure the security of your information by implementing robust measures. However, it is your responsibility to keep your login credentials confidential. Any unauthorized access or activities on your account should be reported immediately.
+                </p>
+                <p>
+                  For more details on how we handle your information, please refer to our full <a href="#" data-bs-toggle="modal" data-bs-target="#policyModal">Privacy Policy</a>.
+                </p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy and Policy Modal -->
+        <div class="modal fade" id="policyModal" tabindex="-1" aria-labelledby="policyModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <!-- <img src="assets/img/landing.png" alt="" height="50" width="50"> -->
+                <h5 class="modal-title" id="policyModalLabel">Privacy Policy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <h2>Introduction</h2>
+                <p>
+                    At Excelencia Academy, we are committed to protecting the privacy and security of your personal information. This Privacy Policy outlines how we collect, use, disclose, and safeguard your data when you interact with our portal.
+                </p>
+
+                <h2>Information We Collect</h2>
+                <p>We may collect the following types of personal information:</p>
+                <ul>
+                    <li>Your name, email address, and contact details.</li>
+                    <li>Login credentials such as usernames and passwords.</li>
+                    <li>Educational details, including documents submitted for registration.</li>
+                    <li>IP address and browser information for security purposes.</li>
+                </ul>
+
+                <h2>How We Use Your Information</h2>
+                <p>Your information is used for the following purposes:</p>
+                <ul>
+                    <li>To create and manage your account on the Excelencia Academy Portal.</li>
+                    <li>To communicate important updates about your enrollment or account.</li>
+                    <li>To provide access to academic resources and services.</li>
+                    <li>To enhance and personalize your portal experience.</li>
+                    <li>To ensure the security of your account and the portal.</li>
+                </ul>
+
+                <h2>Sharing Your Information</h2>
+                <p>
+                    We do not share your personal information with third parties except:
+                </p>
+                <ul>
+                    <li>With your explicit consent.</li>
+                    <li>To comply with legal obligations or requests from law enforcement.</li>
+                    <li>To protect the rights and safety of Excelencia Academy and its users.</li>
+                </ul>
+
+                <h2>Data Security</h2>
+                <p>
+                    We implement robust security measures to protect your personal information. However, no system is completely secure, and we cannot guarantee absolute security. We encourage you to safeguard your account by using a strong password and keeping it confidential.
+                </p>
+
+                <h2>Cookies and Tracking Technologies</h2>
+                <p>
+                    Our portal may use cookies and similar technologies to enhance your user experience. By using our portal, you consent to the use of these technologies. You can manage your cookie preferences in your browser settings.
+                </p>
+
+                <h2>Your Rights</h2>
+                <p>
+                    As a user, you have the right to:
+                </p>
+                <ul>
+                    <li>Access and update your personal information.</li>
+                    <li>Request the deletion of your account and associated data.</li>
+                    <li>Withdraw consent for data processing activities.</li>
+                </ul>
+                <p>To exercise these rights, contact us at <a href="mailto:shewear2025@gmail.com">excelencia_academy.edu.ph</a>.</p>
+
+                <h2>Changes to This Privacy Policy</h2>
+                <p>
+                    We reserve the right to update this Privacy Policy to reflect changes in our practices or legal obligations. Any updates will be posted on this page with a new effective date.
+                </p>
+
+                <h2>Contact Us</h2>
+                <p>
+                    If you have any questions about this Privacy Policy, please contact us:
+                </p>
+                <ul>
+                    <li>Email: <a href="mailto:shewear2025@gmail.com">excelencia_academy.edu.ph</a></li>
+                    <li>Phone: +1 234 567 8900</li>
+                    <li>Address: Santa Cruz, Laguna, 4009</li>
+                </ul>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </section>
+
+    </div>
+  </main><!-- End #main -->
+
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="{% static 'assets/vendor/apexcharts/apexcharts.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/chart.js/chart.umd.js' %}"></script>
+  <script src="{% static 'assets/vendor/echarts/echarts.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/quill/quill.js' %}"></script>
+  <script src="{% static 'assets/vendor/simple-datatables/simple-datatables.js' %}"></script>
+  <script src="{% static 'assets/vendor/tinymce/tinymce.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/php-email-form/validate.js' %}"></script>
+
+  <!-- Template Main JS File -->
+  <script src="{% static 'assets/js/main.js' %}"></script>
+</body>
+
+</html>

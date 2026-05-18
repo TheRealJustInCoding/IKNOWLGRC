@@ -1,0 +1,333 @@
+{
+    "BSCS": {
+      "1st Year": {
+        "1st Semester": {
+          "CS101 - Introduction to Computer Science": 90,
+          "CS102 - Programming Fundamentals (Python)": 93,
+          "MATH101 - Calculus": 88,
+          "ENG101 - English Communication": 91,
+          "STAT101 - Statistics": 92
+        },
+        "2nd Semester": {
+          "CS103 - Data Structures": 94,
+          "CS104 - Algorithms": 95,
+          "MATH102 - Linear Algebra": 87,
+          "PHYS101 - Physics": 89,
+          "CS105 - Computer Systems": 90
+        }
+      },
+      "2nd Year": {
+        "1st Semester": {
+          "CS201 - Object-Oriented Programming (Java)": 93,
+          "CS202 - Discrete Mathematics": 90,
+          "CS203 - Computer Networks": 91,
+          "MATH203 - Differential Equations": 92,
+          "CS204 - Database Management": 95
+        },
+        "2nd Semester": {
+          "CS205 - Web Development": 88,
+          "CS206 - Operating Systems": 92,
+          "CS207 - Software Engineering": 93,
+          "MATH204 - Numerical Methods": 94,
+          "CS208 - Artificial Intelligence": 95
+        }
+      },
+      "3rd Year": {
+        "1st Semester": {
+          "CS301 - Computer Architecture": 89,
+          "CS302 - Human-Computer Interaction": 90,
+          "CS303 - Data Mining": 94,
+          "MATH301 - Optimization Techniques": 93,
+          "CS304 - Cybersecurity": 92
+        },
+        "2nd Semester": {
+          "CS305 - Cloud Computing": 91,
+          "CS306 - Machine Learning": 95,
+          "CS307 - Network Security": 89,
+          "CS308 - Database Systems": 90,
+          "CS309 - IT Project Management": 93
+        }
+      },
+      "4th Year": {
+        "1st Semester": {
+          "CS401 - Capstone Project": 94,
+          "CS402 - Advanced Algorithms": 95,
+          "CS403 - Computer Vision": 90,
+          "CS404 - Natural Language Processing": 91,
+          "MATH401 - Research Methods": 92
+        },
+        "2nd Semester": {
+          "CS405 - Thesis": 95,
+          "CS406 - Advanced Computer Networks": 93,
+          "CS407 - Data Science": 94,
+          "CS408 - Entrepreneurship": 90,
+          "CS409 - Professional Ethics": 92
+        }
+      }
+    },
+    "BSEng": {
+      "1st Year": {
+        "1st Semester": {
+          "ENG101 - Introduction to Engineering": 89,
+          "MATH101 - Calculus": 93,
+          "PHYS101 - Physics": 90,
+          "CHEM101 - Chemistry": 92,
+          "ENG102 - Engineering Graphics": 91
+        },
+        "2nd Semester": {
+          "ENG103 - Mechanics of Materials": 94,
+          "ENG104 - Electrical Circuits": 90,
+          "MATH102 - Linear Algebra": 87,
+          "ENG105 - Thermodynamics": 89,
+          "ENG106 - Computer-Aided Design": 88
+        }
+      },
+      "2nd Year": {
+        "1st Semester": {
+          "ENG201 - Statics": 96,
+          "ENG202 - Dynamics": 87,
+          "ENG203 - Fluid Mechanics": 99,
+          "ENG204 - Electronics": 86,
+          "ENG205 - Materials Science": 82
+        },
+        "2nd Semester": {
+          "ENG206 - Control Systems": 83,
+          "ENG207 - Mechanical Engineering": 96,
+          "ENG208 - Electrical Machines": 83,
+          "ENG209 - Thermodynamics II": 92,
+          "ENG210 - Engineering Economics": 91
+      }
+      },
+      "3rd Year": {
+        "1st Semester": {
+          "ENG301 - Heat Transfer": 86,
+          "ENG302 - Vibrations": 89,
+          "ENG303 - Mechanical Design": 94,
+          "ENG304 - Computer-Controlled Systems": 85,
+          "ENG305 - Engineering Management": 98
+        },
+        "2nd Semester": {
+          "ENG306 - Power Systems": 83,
+          "ENG307 - Microcontrollers": 86,
+          "ENG308 - Robotics":92,
+          "ENG309 - Biomedical Engineering":82,
+          "ENG310 - Environmental Engineering": 86
+      }
+      },
+      "4th Year": {
+        "1st Semester": {
+          "ENG401 - Capstone Project": 91,
+          "ENG402 - Advanced Mechanics": 95,
+          "ENG403 - Energy Systems": 98,
+          "ENG404 - Engineering Ethics": 83,
+          "ENG405 - Sustainability": 91
+        },
+        "2nd Semester": {
+          "ENG406 - Thesis": 87,
+          "ENG407 - Advanced Materials": 89,
+          "ENG408 - Computational Methods": 86,
+          "ENG409 - Innovation and Entrepreneurship": 97,
+          "ENG410 - Professional Development": 94
+      }
+      }
+    },
+    "BSEd": {
+      "1st Year": {
+        "1st Semester": {
+          "EDU101 - Foundations of Education": 98,
+          "ENG101 - English Grammar and Composition": 84,
+          "PSY101 - Developmental Psychology": 93,
+          "MATH101 - Basic Mathematics": 92,
+          "HIST101 - Philippine History": 83
+        },
+        "2nd Semester": {
+          "EDU102 - Educational Technology": 95,
+          "ENG102 - Speech Communication": 93,
+          "SCI101 - General Science": 92,
+          "PSY102 - Child and Adolescent Development": 91,
+          "HIST102 - World History": 89
+      }
+      },
+      "2nd Year": {
+        "1st Semester": {
+          "EDU201 - Curriculum Development": 97,
+          "ENG201 - Literature Studies": 89,
+          "PSY201 - Educational Psychology": 87,
+          "SCI201 - Biology": 84,
+          "SOC201 - Sociology of Education": 82
+        },
+        "2nd Semester": {
+          "EDU202 - Teaching Strategies": 86,
+          "ENG202 - Creative Writing":94,
+          "SCI202 - Chemistry": 82,
+          "MATH202 - Geometry": 91,
+          "SOC202 - Community Development": 92
+      }
+      },
+      "3rd Year": {
+        "1st Semester": {
+          "EDU301 - Classroom Management": 86,
+          "ENG301 - Advanced Grammar": 94,
+          "SCI301 - Physics": 98,
+          "PSY301 - Psychology of Learning": 89,
+          "MATH301 - Statistics": 87
+        },
+        "2nd Semester": {
+          "EDU302 - Instructional Materials Development": 99,
+          "SCI302 - Environmental Science": 94,
+          "SOC302 - Philippine Government": 83,
+          "ENG302 - Language Assessment": 92,
+          "EDU303 - Research Methods": 84
+      }
+      },
+      "4th Year": {
+        "1st Semester": {
+          "EDU401 - Practice Teaching I": 97,
+          "EDU402 - Thesis Writing": 87,
+          "ENG401 - Applied Linguistics": 91,
+          "SCI401 - Science Education": 82,
+          "EDU403 - Assessment in Learning": 85
+        },
+        "2nd Semester": {
+          "EDU404 - Practice Teaching II": 93,
+          "EDU405 - Inclusive Education": 81,
+          "ENG402 - Technical Writing": 80,
+          "SOC403 - Social Studies Education": 90,
+          "EDU406 - Professional Ethics": 99
+      }
+      }
+    },
+    "BSN": {
+      "1st Year": {
+        "1st Semester": {
+          "NURS101 - Fundamentals of Nursing": 93,
+          "BIO101 - Human Anatomy": 83,
+          "CHEM101 - Biochemistry": 92,
+          "ENG101 - English Communication": 81,
+          "PSY101 - Introduction to Psychology": 96
+        },
+        "2nd Semester": {
+          "NURS102 - Health Assessment": 84,
+          "BIO102 - Microbiology": 90,
+          "PHARM101 - Pharmacology I": 81,
+          "PSY102 - Behavioral Sciences": 84, 
+          "ENG102 - Technical Writing": 83
+      }
+      },
+      "2nd Year": {
+        "1st Semester": {
+          "NURS201 - Medical-Surgical Nursing I": 85,
+          "PHARM201 - Pharmacology II": 91,
+          "BIO201 - Pathophysiology": 90,
+          "SOC201 - Sociology": 87,
+          "PSY201 - Health Psychology": 94
+        },
+        "2nd Semester": {
+          "NURS202 - Medical-Surgical Nursing II": 87,
+          "NURS203 - Nutrition and Dietetics": 96,
+          "BIO202 - Immunology": 96,
+          "SOC202 - Community Health Nursing": 84,
+          "PHARM202 - Clinical Pharmacology": 93
+      }
+      },
+      "3rd Year": {
+        "1st Semester": {
+          "NURS301 - Maternal and Child Nursing": 92,
+          "NURS302 - Nursing Leadership": 83,
+          "NURS303 - Mental Health Nursing": 82,
+          "BIO301 - Genetics": 90,
+          "PSY301 - Psychiatric Nursing": 91
+        },
+        "2nd Semester": {
+          "NURS304 - Pediatric Nursing": 83,
+          "NURS305 - Critical Care Nursing": 90,
+          "NURS306 - Nursing Informatics": 81,
+          "SOC302 - Global Health Issues": 91,
+          "NURS307 - Research in Nursing": 89
+      }
+      },
+      "4th Year": {
+        "1st Semester": {
+          "NURS401 - Community Health Nursing II": 89,
+          "NURS402 - Advanced Clinical Practicum": 87,
+          "NURS403 - Geriatric Nursing": 88, 
+          "NURS404 - Ethics in Nursing": 90,
+          "NURS405 - Nursing Research": 98
+        },
+        "2nd Semester": {
+          "NURS406 - Capstone Project": 97,
+          "NURS407 - Professional Practice": 81,
+          "NURS408 - Family Nursing": 91,
+          "NURS409 - Nursing Management": 93,
+          "NURS410 - Board Review": 98
+      }
+      }
+    },
+    "BSBA": {
+      "1st Year": {
+        "1st Semester": {
+          "BA101 - Introduction to Business": 95,
+          "ACCT101 - Financial Accounting": 94,
+          "ECON101 - Microeconomics": 98,
+          "MGMT101 - Management Principles": 90,
+          "MKTG101 - Marketing Fundamentals": 93
+        },
+        "2nd Semester": {
+          "BA102 - Business Statistics": 95,
+          "FIN101 - Financial Management": 91,
+          "HRM101 - Human Resource Management": 97,
+          "MGMT102 - Organizational Behavior": 83,
+          "MKTG102 - Consumer Behavior": 92
+      }
+      },
+      "2nd Year": {
+        "1st Semester": {
+          "BA201 - Business Law": 90,
+          "ACCT202 - Managerial Accounting": 92,
+          "ECON202 - Macroeconomics": 83,
+          "FIN201 - Investment Principles": 88,
+          "MGMT201 - Strategic Management": 89
+        },
+        "2nd Semester": {
+          "BA202 - Operations Management": 99,
+          "FIN202 - Corporate Finance": 93,
+          "MKTG201 - Marketing Research": 91,
+          "HRM201 - Employee Relations": 90,
+          "ECON203 - Global Economics": 81
+      }
+      },
+      "3rd Year": {
+        "1st Semester": {
+          "BA301 - Entrepreneurship": 94,
+          "FIN301 - Financial Markets": 93,
+          "MKTG301 - Advertising Management": 82,
+          "HRM301 - Talent Acquisition": 99,
+          "MGMT301 - Business Analytics": 92
+        },
+        "2nd Semester": {
+          "BA302 - Business Ethics": 87,
+          "FIN302 - Risk Management": 85,
+          "HRM302 - Compensation Systems": 95,
+          "MGMT302 - Leadership Principles": 97,
+          "ECON301 - Economic Policy": 89
+      }
+      },
+      "4th Year": {
+        "1st Semester": {
+          "BA401 - Business Strategy": 98,
+          "FIN401 - Advanced Corporate Finance": 81,
+          "MKTG401 - Digital Marketing": 91,
+          "HRM401 - Organizational Development": 84,
+          "MGMT401 - Project Management": 94
+        },
+        "2nd Semester": {
+          "BA402 - International Business": 93,
+          "FIN402 - Mergers and Acquisitions": 94,
+          "MKTG402 - Branding Strategy": 81,
+          "HRM402 - Workplace Diversity": 80,
+          "MGMT402 - Innovation and Technology": 99
+      }
+      }
+    }
+  }
+  

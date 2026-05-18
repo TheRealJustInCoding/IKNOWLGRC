@@ -1,0 +1,503 @@
+{% extends "home_admin.html" %}
+{% load static %}
+{% block content %}
+
+{% if messages %}
+    <div class="mt-2">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="pagetitle">
+    <h1>Add LGRC Staff Account</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin_home' token=token %}">Home</a></li>
+        <li class="breadcrumb-item">Teams</li>
+        <li class="breadcrumb-item active">Staff</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+<div class="container py-4">
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                <strong>Please correct the errors below:</strong>
+                <ul>
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+
+        <!-- Step Title -->
+        <div class="col-lg-12 mb-2">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 mb-3" style="background-color: #f8f9fc;">
+                    <h6 class="m-0 fw-bold text-primary">Create Staff Account</h6>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <div class="row">
+                        <h3>Identifying Informations</h3>
+                    </div>
+                    <!-- Identifying Informations -->
+                    <div class="row">
+                        <!-- Profile & ID Picture Upload Section -->
+                        <div class="col-lg-4 mt-5 mb-3">
+
+                            <!-- Profile Picture -->
+                            <div class="form-group text-center mb-4">
+                                <label for="id_profile_picture"
+                                    id="profileFilePreview"
+                                    class="border border-2 rounded p-3 bg-light d-flex flex-column align-items-center justify-content-center {% if form.profile_picture.field.required %}required{% endif %}"
+                                    style="cursor:pointer; width: 220px; height: 220px; overflow:hidden;">
+                                    
+                                    <!-- Icon (shown before upload) -->
+                                    <i id="profileIcon" class="bi bi-person-circle" style="font-size:3rem; color:#6c757d;"></i>
+                                    
+                                    <!-- Preview Image (hidden by default) -->
+                                    <img id="profileImagePreview" src="" alt="Profile Preview"
+                                        style="max-width:100%; max-height:100%; object-fit:cover; display:none;">
+                                    
+                                    <!-- Label / File Name -->
+                                    <p id="profileFileName" class="mt-2 text-muted small">{{ form.profile_picture.label }}</p>
+                                </label>
+
+                                <!-- Hidden File Input -->
+                                <input type="file" name="profile_picture" id="id_profile_picture"
+                                    accept="image/png, image/jpeg" style="display:none;"
+                                    onchange="handleImageChange(event, 'profile')">
+
+                                <!-- Error Message -->
+                                {% if form.profile_picture.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ form.profile_picture.errors|striptags }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- ID Picture -->
+                            <div class="form-group text-center">
+                                <label for="id_id_picture"
+                                    id="idFilePreview"
+                                    class="border border-2 rounded p-3 bg-light d-flex flex-column align-items-center justify-content-center {% if form.id_picture.field.required %}required{% endif %}"
+                                    style="cursor:pointer; width: 220px; height: 220px; overflow:hidden;">
+                                    
+                                    <!-- Icon -->
+                                    <i id="idIcon" class="bi bi-card-image" style="font-size:3rem; color:#6c757d;"></i>
+                                    
+                                    <!-- Preview Image -->
+                                    <img id="idImagePreview" src="" alt="ID Preview"
+                                        style="max-width:100%; max-height:100%; object-fit:cover; display:none;">
+                                    
+                                    <!-- Label / File Name -->
+                                    <p id="idFileName" class="mt-2 text-muted small">{{ form.id_picture.label }}</p>
+                                </label>
+
+                                <!-- Hidden File Input -->
+                                <input type="file" name="id_picture" id="id_id_picture"
+                                    accept="image/png, image/jpeg" style="display:none;"
+                                    onchange="handleImageChange(event, 'id')">
+
+                                <!-- Error Message -->
+                                {% if form.id_picture.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ form.id_picture.errors|striptags }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+        
+                        <!-- RIGHT: Names & Age -->
+                        <div class="col-lg-8">
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.email.id_for_label }}" class="col-sm-3 col-form-label {% if form.email.field.required %}required{% endif %}">{{ form.email.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small">{{ form.email.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.contact_number.id_for_label }}" class="col-sm-3 col-form-label {% if form.contact_number.field.required %}required{% endif %}">{{ form.contact_number.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.contact_number }}
+                                    {% if form.contact_number.errors %}
+                                        <div class="text-danger small">{{ form.contact_number.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.first_name.id_for_label }}" class="col-sm-3 col-form-label {% if form.first_name.field.required %}required{% endif %}">{{ form.first_name.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.first_name }}
+                                    {% if form.first_name.errors %}
+                                        <div class="text-danger small">{{ form.first_name.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.middle_name.id_for_label }}" class="col-sm-3 col-form-label">{{ form.middle_name.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.middle_name }}
+                                    {% if form.middle_name.errors %}
+                                        <div class="text-danger small">{{ form.middle_name.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.last_name.id_for_label }}" class="col-sm-3 col-form-label {% if form.last_name.field.required %}required{% endif %}">{{ form.last_name.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.last_name }}
+                                    {% if form.last_name.errors %}
+                                        <div class="text-danger small">{{ form.last_name.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.date_of_birth.id_for_label }}" class="col-sm-3 col-form-label {% if form.date_of_birth.field.required %}required{% endif %}">{{ form.date_of_birth.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.date_of_birth }}
+                                    {% if form.date_of_birth.errors %}
+                                        <div class="text-danger small">{{ form.date_of_birth.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+        
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.age.id_for_label }}" class="col-sm-3 col-form-label">{{ form.age.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.age }}
+                                    {% if form.age.errors %}
+                                        <div class="text-danger small">{{ form.age.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Sex, Civil Status, Educational Attainment -->
+                            <!-- Sex -->
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.sex.id_for_label }}" class="col-sm-3 col-form-label {% if form.sex.field.required %}required{% endif %}">{{ form.sex.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.sex }}
+                                    {% if form.sex.errors %}
+                                        <div class="text-danger small">{{ form.sex.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Civil Status -->
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.civil_status.id_for_label }}" class="col-sm-3 col-form-label {% if form.civil_status.field.required %}required{% endif %}">{{ form.civil_status.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.civil_status }}
+                                    {% if form.civil_status.errors %}
+                                        <div class="text-danger small">{{ form.civil_status.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Educational Attainment -->
+                            <div class="mb-3 row align-items-center">
+                                <label for="{{ form.educational_attainment.id_for_label }}" class="col-sm-3 col-form-label {% if form.educational_attainment.field.required %}required{% endif %}">{{ form.educational_attainment.label }}</label>
+                                <div class="col-sm-9">
+                                    {{ form.educational_attainment }}
+                                    {% if form.educational_attainment.errors %}
+                                        <div class="text-danger small">{{ form.educational_attainment.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+
+                    <!-- Place of Birth & Position -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3 position-relative">
+                            <label for="{{ form.place_of_birth.id_for_label }}" class="form-label {% if form.place_of_birth.field.required %}required{% endif %}">{{ form.place_of_birth.label }}</label>
+                            {{ form.place_of_birth }}
+                            <!-- <ul id="addressSuggestions" class="list-group position-absolute w-100" style="z-index: 999;"></ul> -->
+                            <ul id="addressSuggestions" class="list-group position-absolute w-100" 
+                            style="z-index: 999; max-height: 200px; overflow-y: auto;"></ul>
+                            {% if form.place_of_birth.errors %}
+                                <div class="text-danger small">{{ form.place_of_birth.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.position.id_for_label }}" class="form-label {% if form.position.field.required %}required{% endif %}">{{ form.position.label }}</label>
+                            {{ form.position }}
+                            {% if form.position.errors %}
+                                <div class="text-danger small">{{ form.position.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Current Address -->
+                    <h3>Current Address</h3>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="region" class="form-label {% if form.region.field.required %}required{% endif %}">Region</label>
+                            <select id="region" name="region" class="form-select">
+                                <option value="">Select Region</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="province" class="form-label {% if form.province.field.required %}required{% endif %}">Province</label>
+                            <select id="province" name="province" class="form-select">
+                                <option value="">Select Province</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="city" class="form-label {% if form.city.field.required %}required{% endif %}">City/Municipality</label>
+                            <select id="city" name="city" class="form-select">
+                                <option value="">Select City</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="barangay" class="form-label {% if form.barangay.field.required %}required{% endif %}">Barangay</label>
+                            <select id="barangay" name="barangay" class="form-select">
+                                <option value="">Select Barangay</option>
+                            </select>
+                        </div>
+                    </div>
+
+        
+                    <!-- Street -->
+                    <div class="mb-3 row align-items-center">
+                        <label for="{{ form.street_address.id_for_label }}" class="col-sm-3 col-form-label {% if form.street_address.field.required %}required{% endif %}">
+                            {{ form.street_address.label }}
+                        </label>
+                        <div class="col-sm-9">
+                            {{ form.street_address }}
+                            {% if form.street_address.errors %}
+                                <div class="text-danger small">{{ form.street_address.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<!-- SCRIPTS -->
+<script>
+    // Handle image preview for Profile & ID
+    function handleImageChange(event, type) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Only allow images
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image file (JPG, JPEG, PNG).");
+            event.target.value = ""; // reset
+            return;
+        }
+
+        // FileReader for preview
+        const reader = new FileReader();
+        reader.onload = function () {
+            if (type === "profile") {
+                document.getElementById("profileImagePreview").src = reader.result;
+                document.getElementById("profileImagePreview").style.display = "block";
+                document.getElementById("profileIcon").style.display = "none";
+                document.getElementById("profileFileName").innerText = file.name;
+            } else if (type === "id") {
+                document.getElementById("idImagePreview").src = reader.result;
+                document.getElementById("idImagePreview").style.display = "block";
+                document.getElementById("idIcon").style.display = "none";
+                document.getElementById("idFileName").innerText = file.name;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Auto-calculate Age from Date of Birth
+    document.addEventListener("DOMContentLoaded", function () {
+        const dobInput = document.querySelector("#id_date_of_birth");
+        const ageInput = document.querySelector("#id_age");
+
+        if (dobInput && ageInput) {
+            dobInput.addEventListener("change", function () {
+                const dob = new Date(this.value);
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const m = today.getMonth() - dob.getMonth();
+
+                if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+
+                ageInput.value = !isNaN(age) ? age : "";
+            });
+        }
+    });
+</script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Load Address JSON -->
+<script>
+    let phAddresses = [];
+
+    $(document).ready(function () {
+        // Load the JSON
+        $.getJSON("{% static 'assets/json/birthplace.json' %}", function (data) {
+            phAddresses = data;
+        });
+
+        // Bind input listener
+        $(document).on('input', '#placeOfBirthInput', function () {
+            const inputVal = $(this).val().toLowerCase();
+            const suggestions = phAddresses.filter(addr =>
+                addr.city?.toLowerCase().includes(inputVal) ||
+                addr.province?.toLowerCase().includes(inputVal) ||
+                addr.region?.toLowerCase().includes(inputVal)
+            );
+
+            const $suggestionsList = $('#addressSuggestions');
+            $suggestionsList.empty();
+
+            if (suggestions.length === 0 || inputVal === '') {
+                $suggestionsList.hide();
+                return;
+            }
+
+            suggestions.forEach(suggestion => {
+                const full = `${suggestion.city}, ${suggestion.province}, ${suggestion.region}`;
+                $suggestionsList.append(`<li class="list-group-item list-group-item-action">${full}</li>`);
+            });
+
+            $suggestionsList.show();
+        });
+
+        // When suggestion is clicked
+        $(document).on('click', '#addressSuggestions li', function () {
+            $('#placeOfBirthInput').val($(this).text());
+            $('#addressSuggestions').hide();
+        });
+
+        // Hide when clicking outside
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('#placeOfBirthInput, #addressSuggestions').length) {
+                $('#addressSuggestions').hide();
+            }
+        });
+    });
+    // document.addEventListener('DOMContentLoaded', function () {
+    //     const fileInput = document.getElementById('{{ form.profile_image.id_for_label }}');
+    //     const preview = document.getElementById('image_preview');
+
+    //     if (fileInput) {
+    //         fileInput.addEventListener('change', function (e) {
+    //             const file = e.target.files[0];
+    //             if (file) {
+    //                 const reader = new FileReader();
+    //                 reader.onload = function (e) {
+    //                     preview.src = e.target.result;
+    //                     preview.style.display = 'block';
+    //                 }
+    //                 reader.readAsDataURL(file);
+    //             }
+    //         });
+    //     }
+
+    //     // Initially show preview if file is already uploaded
+    //     if (preview.src && !preview.src.includes('default.png')) {
+    //         preview.style.display = 'block';
+    //     }
+    // });
+
+    const regionSelect = document.getElementById("region");
+    const provinceSelect = document.getElementById("province");
+    const citySelect = document.getElementById("city");
+    const barangaySelect = document.getElementById("barangay");
+
+    let regions = [], provinces = [], cities = [], barangays = [];
+
+    // Helper to populate select
+    function populateSelect(select, items, labelKey, valueKey) {
+        select.innerHTML = '<option value="">Select</option>';
+        items.forEach(item => {
+            const option = new Option(item[labelKey], item[labelKey]); // Use name as value
+            option.setAttribute('data-code', item[valueKey]); // Save code if needed
+            select.add(option);
+        });
+    }
+
+
+    // Load all JSONs in parallel
+    Promise.all([
+        fetch("{% static 'assets/json/region.json' %}").then(res => res.json()),
+        fetch("{% static 'assets/json/province.json' %}").then(res => res.json()),
+        fetch("{% static 'assets/json/city.json' %}").then(res => res.json()),
+        fetch("{% static 'assets/json/barangay.json' %}").then(res => res.json())
+    ]).then(([regionData, provinceData, cityData, barangayData]) => {
+        regions = regionData;
+        provinces = provinceData;
+        cities = cityData;
+        barangays = barangayData;
+
+        populateSelect(regionSelect, regions, 'region_name', 'region_code');
+    });
+
+    // Region → Province
+    regionSelect.addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const regionCode = selectedOption.getAttribute('data-code');
+        const filteredProvinces = provinces.filter(p => p.region_code === regionCode);
+        populateSelect(provinceSelect, filteredProvinces, 'province_name', 'province_code');
+        citySelect.innerHTML = '<option value="">Select</option>';
+        barangaySelect.innerHTML = '<option value="">Select</option>';
+    });
+
+    // Province → City
+    provinceSelect.addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const provinceCode = selectedOption.getAttribute('data-code');
+        const filteredCities = cities.filter(c => c.province_code === provinceCode);
+        populateSelect(citySelect, filteredCities, 'city_name', 'city_code');
+        barangaySelect.innerHTML = '<option value="">Select</option>';
+    });
+
+    // City → Barangay
+    citySelect.addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const cityCode = selectedOption.getAttribute('data-code');
+        const filteredBarangays = barangays.filter(b => b.city_code === cityCode);
+        populateSelect(barangaySelect, filteredBarangays, 'brgy_name', 'brgy_code');
+    });
+
+</script>
+
+{% endblock %}
+

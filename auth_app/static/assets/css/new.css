@@ -1,0 +1,10 @@
+#clock {
+    font-size: 20px;
+    font-weight: bold;
+}
+.modal-backdrop {
+    z-index: 1040; /* Ensure backdrop is behind modal */
+}
+.modal {
+    z-index: 1050; /* Ensure modal is above backdrop */
+}

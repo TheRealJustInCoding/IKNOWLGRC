@@ -1,0 +1,463 @@
+{% extends "home_admin.html" %}
+{% load static %}
+{% block content %}
+
+{% if messages %}
+    <div class="mt-2">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="pagetitle">
+    <h1>Upload Document</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin_home' token=token %}">Home</a></li>
+        <li class="breadcrumb-item">Documents</li>
+        <li class="breadcrumb-item active">Upload Document</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+<div class="container py-4">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        <ul>
+          {% for field in form %}
+            {% for error in field.errors %}
+              <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="col-lg-12 mb-2">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3 mb-3" style="background-color: #f8f9fc;">
+          <h6 class="m-0 fw-bold text-primary">Document Information</h6>
+        </div>
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-lg-4 mb-3">
+              <div class="form-group text-center">
+                <div id="customFilePreview" class="border border-2 rounded p-3 bg-light d-flex flex-column align-items-center justify-content-center" style="cursor: pointer;">
+                  <i id="fileIcon" class="bi bi-file-earmark-text" style="font-size: 3rem; color: #6c757d;"></i>
+                  <p id="fileName" class="mt-2 text-muted small">No file chosen</p>
+                </div>
+                <label class="fw-bold row-sm-3 form-label {% if form.title.field.required %}required{% endif %}" for="{{ form.file.id_for_label }}">
+                  {{ form.file.label }}
+                </label>
+                <input type="file" name="file" id="id_file" style="display:none;" onchange="handleFileChange(event)">
+                {% if form.file.errors %}
+                  <div class="text-danger small mt-2">
+                    {{ form.file.errors|striptags }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="mb-3 row align-items-center">
+                <label for="{{ form.title.id_for_label }}" class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">{{ form.title.label }}</label>
+                <div class="col-sm-9">
+                  {{ form.title }}
+                  {% if form.title.errors %}
+                    <div class="text-danger small">{{ form.title.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="mb-3 row align-items-center">
+                <label for="{{ form.category.id_for_label }}" class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">{{ form.category.label }}</label>
+                <div class="col-sm-9">
+                  {{ form.category }}
+                  {% if form.category.errors %}
+                    <div class="text-danger small">{{ form.category.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="mb-3 row align-items-start">
+                <label for="{{ form.description.id_for_label }}" class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">{{ form.description.label }}</label>
+                <div class="col-sm-9">
+                  {{ form.description }}
+                  {% if form.description.errors %}
+                    <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="mb-3 row align-items-center">
+                <label for="{{ form.is_public.id_for_label }}" class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">{{ form.is_public.label }}</label>
+                <div class="col-sm-9">
+                  {{ form.is_public }}
+                  {% if form.is_public.errors %}
+                    <div class="text-danger small">{{ form.is_public.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Dynamic fields per category -->
+              <div id="dynamic-fields"></div>
+            </div>
+          </div>
+
+          <div class="text-end mt-3">
+            <button type="submit" class="btn btn-primary">📤 Submit Document</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- START: Extracted Full Text -->
+    {% if uploaded_text %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3" style="background-color: #f8f9fc;">
+            <h6 class="m-0 fw-bold text-primary">📝 Extracted Full Text</h6>
+        </div>
+        <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+            <pre style="white-space: pre-wrap; background-color: #f1f1f1; padding: 1rem; border-radius: 0.5rem;">{{ uploaded_text }}</pre>
+        </div>
+    </div>
+    {% endif %}
+    <!-- END: Extracted Full Text -->
+
+    <!-- START: Extracted Summary -->
+    {% if extracted_summary %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3" style="background-color: #f8f9fc;">
+            <h6 class="m-0 fw-bold text-primary">📌 AI-Generated Summary</h6>
+        </div>
+        <div class="card-body">
+            <blockquote class="blockquote">
+                <p class="mb-0">{{ extracted_summary }}</p>
+            </blockquote>
+        </div>
+    </div>
+    {% endif %}
+    <!-- END: Extracted Summary -->
+
+    <!-- START: AI Public Impact -->
+    {% if public_impact %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3" style="background-color: #f8f9fc;">
+            <h6 class="m-0 fw-bold text-primary">🌍 AI-Suggested Public Impact</h6>
+        </div>
+        <div class="card-body">
+            <blockquote class="blockquote">
+                <p class="mb-0">{{ public_impact }}</p>
+            </blockquote>
+        </div>
+    </div>
+    {% endif %}
+    <!-- END: AI Public Impact -->
+
+    <!-- START: Document Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            {% if document.is_public %}
+                <a href="{% url 'download_document' document.id %}" class="btn btn-success btn-sm">
+                    ⬇️ Download Public Copy
+                </a>
+            {% else %}
+                <span class="text-muted fst-italic">Document is not available to public</span>
+            {% endif %}
+        </div>
+        <div>
+            <p class="mb-0"><strong>📥 Downloads:</strong> {{ document.download_count }}</p>
+        </div>
+    </div>
+    <!-- END: Document Actions -->
+
+    <!-- START: Extracted Tables -->
+    {% if tables %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3" style="background-color: #f8f9fc;">
+            <h6 class="m-0 fw-bold text-primary">📊 Extracted Tables</h6>
+        </div>
+        <div class="card-body">
+            {% for table in tables %}
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-sm">
+                        <tbody>
+                            {% for row in table %}
+                            <tr>
+                                {% for cell in row %}
+                                    <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    <!-- END: Extracted Tables -->
+
+  </form>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" 
+     style="display:none; 
+            position: fixed; 
+            top:0; left:0; 
+            width:100%; height:100%; 
+            background: rgba(255,255,255,0.95); 
+            z-index:9999; 
+            align-items:center; 
+            justify-content:center; 
+            flex-direction: column; 
+            pointer-events: all;">
+    
+    <div class="logo-container">
+        <div class="circle-loader"></div>
+        <img src="{% static 'media/img/favicon.png' %}" alt="Logo" class="loading-logo">
+    </div>
+
+    <p class="mt-3 fw-bold text-primary">Processing your document, please wait...</p>
+</div>
+
+<style>
+/* Logo size */
+.loading-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    z-index: 2;
+    position: absolute;
+}
+
+/* Circling orange line */
+.circle-loader {
+    width: 160px;
+    height: 160px;
+    border: 8px solid transparent;
+    border-top: 8px solid orange;
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+    position: absolute;
+    z-index: 1;
+}
+
+/* Keep logo + circle centered */
+.logo-container {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#loadingOverlay {
+    display: none; /* hidden by default */
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(255,255,255,0.95);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    pointer-events: all;
+}
+/* Spinner animation */
+@keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+
+
+<script>
+  const categoryField = document.getElementById('id_category');
+  const dynamicFieldsDiv = document.getElementById('dynamic-fields');
+
+  const fieldTemplates = {
+    research: `
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Authors</label>
+        <div class="col-sm-9">
+          <input type="text" name="authors" class="form-control" placeholder="Enter author(s)">
+        </div>
+      </div>
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Keywords</label>
+        <div class="col-sm-9">
+          <input type="text" name="keywords" class="form-control" placeholder="Enter keywords/topics">
+        </div>
+      </div>`
+    ,
+    memo: `
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Issued By (Department)</label>
+        <div class="col-sm-9">
+          <input type="text" name="department" class="form-control" placeholder="Enter issuing department">
+        </div>
+      </div>
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Date Issued</label>
+        <div class="col-sm-9">
+          <input type="date" name="date_issued" class="form-control">
+        </div>
+      </div>`
+    ,
+    report: `
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Reporting Department</label>
+        <div class="col-sm-9">
+          <input type="text" name="department" class="form-control" placeholder="Enter reporting department">
+        </div>
+      </div>
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Date Issued</label>
+        <div class="col-sm-9">
+          <input type="date" name="date_issued" class="form-control">
+        </div>
+      </div>`
+    ,
+    others: `
+      <div class="mb-3 row align-items-center">
+        <label class="col-sm-3 col-form-label {% if form.title.field.required %}required{% endif %}">Keywords</label>
+        <div class="col-sm-9">
+          <input type="text" name="keywords" class="form-control" placeholder="Enter keywords">
+        </div>
+      </div>`
+  };
+
+  function renderDynamicFields(category) {
+    dynamicFieldsDiv.innerHTML = fieldTemplates[category] || '';
+  }
+
+  if (categoryField) {
+    renderDynamicFields(categoryField.value);
+    categoryField.addEventListener('change', e => {
+      renderDynamicFields(e.target.value);
+    });
+  }
+</script>
+<!-- SCRIPTS -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const fileInput = document.getElementById('id_file');
+      const categorySelect = document.getElementById('id_category');
+      const form = fileInput.closest('form');
+      const loadingOverlay = document.getElementById("loadingOverlay");
+
+      if (!form || !fileInput) return;
+
+      const allowedExtensions = {
+          'research': ['docx'],
+          'memo': ['pdf'],
+          'report': ['xlsx'],
+          'others': ['pdf', 'docx', 'txt']
+      };
+
+      fileInput.addEventListener('change', function () {
+          const file = fileInput.files[0];
+          const category = categorySelect.value;
+
+          if (file) {
+              const ext = file.name.toLowerCase().split('.').pop();
+              const validExts = allowedExtensions[category] || [];
+
+              if (!validExts.includes(ext)) {
+                  alert(`For category "${category}", allowed file types are: ${validExts.join(', ')}`);
+                  fileInput.value = "";
+              }
+
+              // Check file size
+              const maxSizeBytes = 5 * 1024 * 1024;
+              if (file.size > maxSizeBytes) {
+                  alert("File size exceeds 5MB limit.");
+                  fileInput.value = "";
+              }
+          }
+      });
+
+      form.addEventListener("submit", function (e) {
+        const file = fileInput.files[0];
+        const category = categorySelect ? categorySelect.value : null;
+
+        // No file selected
+        if (!file) {
+          e.preventDefault();
+          alert("Please select a file before submitting.");
+          return;
+        }
+
+        // Validate extension
+        const ext = file.name.toLowerCase().split('.').pop();
+        const validExts = allowedExtensions[category] || [];
+        if (!validExts.includes(ext)) {
+          e.preventDefault();
+          alert(`For category "${category}", allowed file types are: ${validExts.join(', ')}`);
+          return;
+        }
+
+        // Validate size
+        const maxSizeBytes = 5 * 1024 * 1024;
+        if (file.size > maxSizeBytes) {
+          e.preventDefault();
+          alert("File size exceeds 5MB limit.");
+          return;
+        }
+
+        // ✅ Passed all checks → show overlay
+        loadingOverlay.style.display = "flex";
+        document.body.style.overflow = "hidden"; // lock scroll
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const fileInput = document.getElementById('id_file');
+      const previewBox = document.getElementById('customFilePreview');
+      const fileName = document.getElementById('fileName');
+      const fileIcon = document.getElementById('fileIcon');
+
+      // Icon map
+      const extensionIcons = {
+          'pdf': 'bi bi-file-earmark-pdf text-danger',
+          'docx': 'bi bi-file-earmark-word text-primary',
+          'xlsx': 'bi bi-file-earmark-excel text-success',
+          'txt': 'bi bi-file-earmark-text text-secondary',
+      };
+
+      previewBox.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', function () {
+          const file = fileInput.files[0];
+
+          if (file) {
+              const ext = file.name.split('.').pop().toLowerCase();
+              fileName.textContent = file.name;
+
+              const iconClass = extensionIcons[ext] || 'bi bi-file-earmark text-secondary';
+              fileIcon.className = iconClass;
+          } else {
+              fileName.textContent = "No file chosen";
+              fileIcon.className = 'bi bi-file-earmark-text';
+          }
+      });
+  });
+</script>
+
+{% endblock %}
+

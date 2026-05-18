@@ -1,0 +1,550 @@
+{% extends "home_admin.html" %}
+{% load static %}
+
+{% block content %}
+{% if messages %}
+  <div class="mt-2">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="pagetitle mb-3">
+  <h1 class="fw-bold">Dashboard</h1>
+  <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'admin_home' token=token %}">Home</a></li>
+      <li class="breadcrumb-item active">Dashboard</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="container-fluid mt-3">
+  <div class="row g-4">
+    <!-- LEFT SIDE: Events -->
+     <!-- rounded-4 is the standard to all but 1 is (for simulaion only)-->
+    <div class="col-lg-3">
+      <div class="card shadow-lg border-0 rounded-1 h-100 hover-card">
+        <div class="card-header bg-gradient-primary text-white fw-semibold rounded-top-1">
+          <i class="bi bi-list-check"></i> Upcoming Events & Holidays
+        </div>
+        <div class="card-body p-2" style="max-height: 600px; overflow-y: auto;">
+          <ul class="list-group list-group-flush small">
+            {% for event in events %}
+              {% if can_edit_calendar %}
+              <li class="list-group-item d-flex justify-content-between align-items-start border-0 border-bottom" onclick="showEventOptions('{{ event.id }}', '{{ event.title }}')">
+                <div>
+                  <strong>{{ event.title | upper }}</strong><br>
+                  <small class="text-muted"><i class="bi bi-calendar2-event"></i> {{ event.start|date:"M d, Y" }}</small>
+                </div>
+                <div class="d-flex flex-column align-items-end">
+                  <span class="badge rounded-pill text-uppercase small {{ event.type }}">
+                    {{ event.type }}
+                  </span>
+                      <!-- <div class="mt-2">
+                        <button class="btn btn-sm btn-outline-primary py-0 px-1" onclick="showEventOptions('{{ event.id }}', '{{ event.title }}')">
+                          <i class="bi bi-gear"></i>
+                        </button>
+                      </div> -->
+                </div>
+              </li>
+              {% endif %}
+            {% empty %}
+              <li class="list-group-item text-center text-muted">No events</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: Calendar -->
+    <div class="col-lg-9">
+      <div class="card shadow-lg border-0 rounded-1 h-100 hover-card">
+        <div class="card-header bg-gradient-primary text-white rounded-top-1 d-flex justify-content-between align-items-center">
+          <span class="tc"><i class="bi bi-calendar-event"></i> Calendar</span>
+          <div id="calendarViewBtns"></div>
+        </div>
+        <div class="card-body p-2">
+          <div id="calendar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CHARTS -->
+  <div class="row g-3 mt-4">
+    <div class="col-md-4">
+      <div class="card shadow-lg border-0 rounded-4 mb-3 hover-card">
+        <div class="card-header bg-gradient-primary text-white rounded-top-4">
+          <i class="bi bi-gender-ambiguous"></i> Staff by Sex
+        </div>
+        <div class="card-body">
+          <canvas id="sexChart" height="280" style="width: 100%;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-lg border-0 rounded-4 mb-3 hover-card">
+        <div class="card-header bg-gradient-success text-white rounded-top-4">
+          <i class="bi bi-people-fill"></i> Civil Status
+        </div>
+        <div class="card-body">
+          <canvas id="civilChart" height="280" style="width: 100%;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-lg border-0 rounded-4 hover-card">
+        <div class="card-header bg-gradient-warning text-dark rounded-top-4">
+          <i class="bi bi-file-earmark-text"></i> Documents by Category
+        </div>
+        <div class="card-body">
+          <canvas id="docChart" height="280" style="width: 100%;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Adding Event Modal -->
+<div class="modal fade" id="eventModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <form id="eventForm" class="modal-content shadow-lg rounded-4">
+      <div class="modal-header bg-gradient-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Add Event</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-card-text"></i> Title</label>
+          <input type="text" class="form-control" name="title" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-diagram-3"></i> Type</label>
+          <select class="form-select" name="type">
+            <option value="meeting">Meeting</option>
+            <option value="training">Training</option>
+            <option value="workshop">Workshop</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-geo-alt"></i> Venue</label>
+          <input type="text" id="InputVenue" class="form-control" name="venue" autocomplete="off">
+          <ul id="addressSuggestions" class="list-group position-absolute w-80" style="z-index: 999; max-height: 200px; overflow-y: auto; display: none;"></ul>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-calendar-plus"></i> Start Date</label>
+          <input type="date" class="form-control" name="start_date" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-clock"></i> Start Time</label>
+          <input type="time" class="form-control" name="start_time" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-calendar-x"></i> End</label>
+          <input type="datetime-local" class="form-control" name="end">
+        </div>
+        <div class="col-12 form-check ms-2">
+          <input class="form-check-input" type="checkbox" name="is_public" checked>
+          <label class="form-check-label">Visible to all staff</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Event Details Modal -->
+<div class="modal fade" id="eventDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="eventDetailTitle"><i class="bi bi-calendar-event"></i> Event Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="eventDetailBody">
+        <!-- Event details will be injected here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="eventOptionsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title" id="eventOptionsTitle">Event Options</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p id="eventOptionsBody" class="mb-3"></p>
+        <div class="d-flex justify-content-center gap-2">
+          <button id="editEventBtn" class="btn btn-warning"><i class="bi bi-pencil"></i> Edit</button>
+          <button id="archiveEventBtn" class="btn btn-danger"><i class="bi bi-archive"></i> Archive</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Calendar & Charts -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+  .hover-card { transition: 0.2s ease-in-out; }
+  .hover-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.15) !important; }
+  .bg-gradient-primary { background: linear-gradient(45deg, #4e73df, #1cc88a); }
+  .bg-gradient-secondary { background: linear-gradient(45deg, #6c757d, #343a40); }
+  .bg-gradient-success { background: linear-gradient(45deg, #1cc88a, #17a673); }
+  .bg-gradient-warning { background: linear-gradient(45deg, #f6c23e, #e3a008); }
+  .meeting  { background-color: #5AC8BE; color: #fff; }
+  .training { background-color: #FF9F40; color: #000; }
+  .workshop { background-color: #9966FF; color: #fff; }
+  .holiday  { background-color: #FF0000; color: #fff; }
+  /* Arrow buttons background */
+  .fc .fc-toolbar .fc-button.fc-prev-button, 
+  .fc .fc-toolbar .fc-button.fc-next-button 
+  { 
+    background-color: #007bff; 
+    color: #ffffff; /* arrow color */
+    border: none;
+    border-radius: 4px;
+  }
+
+  /* Hover effect */
+  .fc .fc-toolbar .fc-button.fc-prev-button:hover,
+  .fc .fc-toolbar .fc-button.fc-next-button:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+  }
+
+  /* Toolbar view buttons */
+  .fc .fc-toolbar .fc-button {
+    background-color: #17a2b8; /* default background */
+    color: #ffffff; /* text color */
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    padding: 5px 12px;
+  }
+
+  /* Active/current view */
+  .fc .fc-toolbar .fc-button.fc-button-active {
+    background-color: #138496;
+    color: #ffffff;
+  }
+
+  /* Hover effect */
+  .fc .fc-toolbar .fc-button:hover {
+    background-color: #117a8b;
+    color: #ffffff;
+  }
+  .fc .fc-toolbar .fc-toolbar-title {
+    color: #444444; /* text color */
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const calendarEl = document.getElementById("calendar");
+    const eventModalEl = document.getElementById("eventModal");
+    const eventModal = new bootstrap.Modal(eventModalEl);
+    const form = document.getElementById("eventForm");
+    let editingEventId = null; // Global tracker for editing
+
+    // Helper: fetch JSON with CSRF
+    async function fetchJSON(url, options = {}) {
+      options.headers = { ...options.headers, "X-CSRFToken": "{{ csrf_token }}" };
+      const res = await fetch(url, options);
+      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      return res.json();
+    }
+
+    // Helper: show alert
+    function alertMsg(msg) { alert(msg); }
+
+    // -----------------------------
+    // Event Form Submit (Add/Edit)
+    // -----------------------------
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const payload = {
+        title: form.title.value,
+        type: form.type.value,
+        venue: form.venue.value,
+        start: form.start_date.value + "T" + form.start_time.value,
+        end: form.end.value || null,
+        is_public: form.is_public.checked,
+      };
+
+      const url = editingEventId
+        ? `{% url 'edit_event' event_id=0 %}`.replace("0", editingEventId)
+        : "{% url 'add_event' %}";
+
+      try {
+        const data = await fetchJSON(url, {
+          method: "POST",
+          body: JSON.stringify(payload),
+          headers: { "Content-Type": "application/json" },
+        });
+
+        if (data.status === "ok") {
+          calendar.refetchEvents();
+          eventModal.hide();
+          editingEventId = null;
+        } else alertMsg("⚠️ Error: " + (data.message || "Could not save event."));
+      } catch (err) { alertMsg("Network error: " + err); }
+    });
+
+    // -----------------------------
+    // Edit Event
+    // -----------------------------
+    async function editEvent(eventId) {
+      try {
+        const event = await fetchJSON(`{% url 'edit_event' event_id=0 %}`.replace("0", eventId));
+        if (event.status === "error") return alertMsg("⚠️ " + event.message);
+
+        form.title.value = event.title;
+        form.type.value = event.type;
+        form.venue.value = event.venue || "";
+        form.start_date.value = event.start.split("T")[0];
+        form.start_time.value = event.start.split("T")[1]?.slice(0, 5) || "09:00";
+        // End date/time
+        if (event.end) {
+          const endDt = new Date(event.end);
+          form.end.value = `${endDt.getFullYear()}-${String(endDt.getMonth()+1).padStart(2,'0')}-${String(endDt.getDate()).padStart(2,'0')}T${String(endDt.getHours()).padStart(2,'0')}:${String(endDt.getMinutes()).padStart(2,'0')}`;
+        } else {
+          form.end.value = "";
+}        form.is_public.checked = event.is_public;
+
+        editingEventId = eventId;
+        eventModal.show();
+        bootstrap.Modal.getInstance(document.getElementById("eventOptionsModal"))?.hide();
+      } catch (err) { alertMsg("Network error: " + err); }
+    }
+
+    // -----------------------------
+    // Archive Event
+    // -----------------------------
+    async function archiveEvent(eventId) {
+        if (!confirm("Are you sure you want to archive this event?")) return;
+        try {
+            const url = "{% url 'archive_event' event_id=0 %}".replace("0", eventId);
+            const data = await fetchJSON(url, { method: "POST" });
+            if (data.status === "ok") {
+                alertMsg("✅ Event archived successfully.");
+                calendar.refetchEvents();
+                bootstrap.Modal.getInstance(document.getElementById("eventOptionsModal"))?.hide();
+            } else {
+                alertMsg("⚠️ Error: " + data.message);
+            }
+        } catch (err) {
+            alertMsg("Network error: " + err);
+        }
+    }
+
+
+    // -----------------------------
+    // Show Event Options Modal
+    // -----------------------------
+    async function showEventOptions(eventId) {
+      try {
+        const event = await fetchJSON("{% url 'event_detail' event_id=0 %}".replace("0", eventId), {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+
+        document.getElementById("eventOptionsTitle").innerHTML = `<i class="bi bi-calendar-event"></i> ${event.title}`;
+        document.getElementById("eventOptionsBody").innerHTML = `
+          <p><strong>Venue:</strong> ${event.venue || "N/A"}</p>
+          <p><strong>Start:</strong> ${new Date(event.start).toLocaleString()}</p>
+          <p><strong>End:</strong> ${event.end ? new Date(event.end).toLocaleString() : "N/A"}</p>
+        `;
+
+          // Change modal header background to primary gradient
+        const header = document.querySelector("#eventOptionsModal .modal-header");
+        header.className = "modal-header bg-gradient-primary text-white"; // Replace black bg
+        // Optional: keep rounded corners if needed
+        header.classList.add("rounded-top-4");
+
+        const modal = new bootstrap.Modal(document.getElementById("eventOptionsModal"));
+        modal.show();
+
+        document.getElementById("editEventBtn").onclick = () => editEvent(eventId);
+        document.getElementById("archiveEventBtn").onclick = () => archiveEvent(eventId);
+      } catch (err) { alertMsg("Network error: " + err); }
+    }
+
+    // -----------------------------
+    // Initialize Calendar
+    // -----------------------------
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: "dayGridMonth",
+      headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth" },
+      allDaySlot: true,
+      nowIndicator: true,
+      slotMinTime: "06:00:00",
+      slotMaxTime: "22:00:00",
+      selectable: true,
+      events: "{% url 'events_list' %}",
+      select: info => {
+        form.reset();
+        form.start_date.value = info.startStr.slice(0, 10);
+        form.start_time.value = "09:00";
+        form.end.min = info.startStr.slice(0, 10) + "T00:00";
+        form.end.value = "";
+        editingEventId = null;
+        eventModal.show();
+      },
+      eventClick: info => {
+        const e = info.event;
+        const modalTitle = document.getElementById("eventDetailTitle");
+        const modalBody = document.getElementById("eventDetailBody");
+
+        // Format header with primary gradient and white text
+        const header = document.querySelector("#eventDetailModal .modal-header");
+        header.className = "modal-header bg-gradient-primary text-white rounded-top-4"; // change bg & text
+        header.style.fontFamily = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"; // optional font
+
+        // Set modal title
+        modalTitle.innerHTML = `<i class="bi bi-calendar-event"></i> <span style="font-weight:700; font-size:1.2rem;">${e.title}</span>`;
+
+        // Set modal body with formatted text
+        modalBody.innerHTML = `
+          <p><strong class="text-primary">📍 Venue:</strong> <span class="text-dark">${e.extendedProps.venue || "N/A"}</span></p>
+          <p><strong class="text-success">🕘 Start:</strong> <span class="text-dark">${e.start.toLocaleString()}</span></p>
+          <p><strong class="text-danger">🕔 End:</strong> <span class="text-dark">${e.end ? e.end.toLocaleString() : "N/A"}</span></p>
+          <p><strong class="text-warning">🗂️ Type:</strong> <span class="text-dark">${e.extendedProps.type || "N/A"}</span></p>
+        `;
+
+        // Show modal
+        new bootstrap.Modal(document.getElementById("eventDetailModal")).show();
+      },
+      eventDidMount: info => {
+        Object.assign(info.el.style, {
+          borderLeft: `6px solid ${info.event.backgroundColor}`,
+          borderTop: `1.5px solid ${info.event.borderColor}`,
+          borderRight: `1.5px solid ${info.event.borderColor}`,
+          borderBottom: `1.5px solid ${info.event.borderColor}`,
+          paddingLeft: "6px"
+        });
+      }
+    });
+
+    calendar.render();
+
+    // -----------------------------
+    // Expose global functions
+    // -----------------------------
+    window.showEventOptions = showEventOptions;
+  });
+
+
+  // ==========================
+  // CHARTS
+  // ==========================
+
+  // Staff by Sex
+  new Chart(document.getElementById('sexChart'), {
+    type: 'pie',
+    data: {
+      labels: JSON.parse('{{ sex_labels|escapejs }}'),
+      datasets: [{
+        data: JSON.parse('{{ sex_counts|escapejs }}'),
+        backgroundColor: ['#36A2EB', '#FF6384']
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false } // <--- important
+
+  });
+
+  // Staff by Civil Status
+  new Chart(document.getElementById('civilChart'), {
+    type: 'bar',
+    data: {
+      labels: JSON.parse('{{ civil_labels|escapejs }}'),
+      datasets: [{
+        label: 'Staff Count',
+        data: JSON.parse('{{ civil_counts|escapejs }}'),
+        backgroundColor: '#4BC0C0'
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+  });
+
+  // Documents by Category
+  new Chart(document.getElementById('docChart'), {
+    type: 'doughnut',
+    data: {
+      labels: JSON.parse('{{ doc_labels|escapejs }}'),
+      datasets: [{
+        data: JSON.parse('{{ doc_counts|escapejs }}'),
+        backgroundColor: ['#FF9F40', '#FF6384', '#36A2EB', '#9966FF']
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false } // <--- important
+  });
+
+  let phAddresses = [];
+
+  $(document).ready(function () {
+      // Load the JSON
+      $.getJSON("{% static 'assets/json/birthplace.json' %}", function (data) {
+          phAddresses = data;
+      });
+
+      // Bind input listener
+      $(document).on('input', '#InputVenue', function () {
+          const inputVal = $(this).val().toLowerCase();
+          const suggestions = phAddresses.filter(addr =>
+              addr.city?.toLowerCase().includes(inputVal) ||
+              addr.province?.toLowerCase().includes(inputVal) ||
+              addr.region?.toLowerCase().includes(inputVal)
+          );
+
+          const $suggestionsList = $('#addressSuggestions');
+          $suggestionsList.empty();
+
+          if (suggestions.length === 0 || inputVal === '') {
+              $suggestionsList.hide();
+              return;
+          }
+
+          suggestions.forEach(suggestion => {
+              const full = `${suggestion.city}, ${suggestion.province}, ${suggestion.region}`;
+              $suggestionsList.append(`<li class="list-group-item list-group-item-action">${full}</li>`);
+          });
+
+          $suggestionsList.show();
+      });
+
+      // When suggestion is clicked
+      $(document).on('click', '#addressSuggestions li', function () {
+          $('#InputVenue').val($(this).text());
+          $('#addressSuggestions').hide();
+      });
+
+      // Hide when clicking outside
+      $(document).on('click', function (e) {
+          if (!$(e.target).closest('#InputVenue, #addressSuggestions').length) {
+              $('#addressSuggestions').hide();
+          }
+      });
+  });
+
+</script>
+{% endblock %}

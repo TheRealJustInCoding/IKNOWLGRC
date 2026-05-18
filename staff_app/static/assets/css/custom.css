@@ -1,0 +1,54 @@
+/* Step Circle */
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    background-color: #D9D9D9;
+    color: #A8B1B9;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.step-circle.active {
+    background-color: #6C757D;
+    color: #fff;
+}
+
+/* Step Wrapper */
+.step-wrapper {
+    position: relative;
+    margin: 0 30px;
+    flex: 1 1 auto;
+    min-width: 50px;
+    text-align: center;
+}
+
+/* Horizontal Line Connecting Circles */
+.step-line-horizontal {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    transform: translateX(30%);
+    width: 60px;     /* Line length */
+    height: 4px;     /* Thickness */
+    background-color: #D9D9D9;
+    z-index: 1;
+}
+
+.step-line-horizontal.highlight {
+    background-color: #6C757D;
+}
+
+.step-wrapper small {
+    margin-top: 8px;
+    font-size: 0.875rem;
+}
+
+.active-step {
+    font-weight: bold;
+}

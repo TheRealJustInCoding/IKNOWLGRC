@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header { font-size: 18px; font-weight: bold; }
+        .btn { display: inline-block; padding: 10px 20px; margin-top: 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+        .footer { font-size: 12px; color: gray; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p class="header">Government Office - Email Verification</p>
+        <p>Hello,</p>
+        <p>Thank you for registering with our system. Please verify your email by clicking the button below:</p>
+        <a class="btn" href="{{ verification_link }}">Verify Email</a>
+        <p class="footer">This is an automated email. Do not reply to this message.</p>
+    </div>
+</body>
+</html>
